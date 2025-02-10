@@ -12,7 +12,7 @@ Welcome to the **File-Worker** library documentation! This library provides a co
 6. [File Renaming Documentation](./File-Renaming-Documentation)
 7. [File Search Documentation](./File-Search-Documentation)
 8. [File Sorting Documentation](./File-Sorting-Documentation)
-9. [File Writing Documentation](./File-Writing-Documentation.md)
+9. [File Writing Documentation](./File-Writing-Documentation)
 10. [Java File Copy Utilities](./Java-File-Copy-Utilities)
 11. [System Utilities Documentation](./System-Utilities-Documentation)
 
