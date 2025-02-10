@@ -31,6 +31,3 @@ For installation and dependencies, refer to the [Getting Started](./Getting-Star
 We welcome contributions! If you have suggestions for improvements or find any issues, feel free to open an issue or submit a pull request.
 
 ---
-
-📌 **Tip:** Bookmark this page for quick access to all documentation resources.
-
