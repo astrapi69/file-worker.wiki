@@ -1,85 +1,235 @@
-## Overview
+## Introduction
 
-This library provides utilities for searching, finding, and filtering files and directories.
+Efficiently searching for files within directories is essential for many applications. Whether you need to locate configuration files, find duplicate files, or search for specific patterns, the **file-worker** library provides robust tools for file and directory searching.
 
-## Package Structure
+Imagine you are working on a project where you need to find log files with a specific prefix, count files in a directory, or recursively locate files matching a pattern. This library enables these tasks with ease.
 
-- **`io.github.astrapi69.file.search.api`**
-  - `Searchable` - Interface defining methods for searching files and directories.
+## Features Overview
 
-- **`io.github.astrapi69.file.search`**
-  - `FileSearchExtensions` - Utility class for searching and filtering files.
-  - `PathFinder` - Utility class for finding paths in Maven projects.
-  - `SearchFileAttributesBean` - Encapsulates file search attribute flags.
+- Locate files based on name, extension, or content.
+- Search directories recursively for matching files.
+- Count files within a directory efficiently.
+- Retrieve project-specific paths dynamically.
+
+## Getting Started
+
+To include this library in your Java project, add the following dependency:
+
+## Gradle Dependency
+
+Replace the variable `${latestVersion}` with the current latest version:  
+[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.astrapi69/file-worker/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.astrapi69/file-worker)
+
+Define version in the `gradle.properties` file:
+
+```
+fileWorkerVersion=${latestVersion}
+```
+
+or in the `build.gradle` ext area:
+
+```
+    fileWorkerVersion = "${latestVersion}"
+```
+
+Then, add the dependency:
+
+```
+    implementation("io.github.astrapi69:file-worker:$fileWorkerVersion")
+```
+
+### Using the `libs.versions.toml` File
+
+For automatic version updates:
+
+```
+[versions]
+file-worker-version=${latestVersion}
+
+[libraries]
+file-worker = { module = "io.github.astrapi69:file-worker", version.ref = "file-worker-version" }
+```
+
+Then, add:
+
+```
+    implementation libs.file.worker
+```
+
+## Maven Dependency
+
+Maven dependency is now available on Sonatype. Check out the  
+[Sonatype repository](https://oss.sonatype.org/index.html#nexus-search;gav~io.github.astrapi69~file-worker~~~)  
+for the latest snapshots and releases.
+
+```xml
+<properties>
+    ...
+    <file-worker.version>${latestVersion}</file-worker.version>
+    ...
+</properties>
+
+<dependencies>
+    ...
+    <dependency>
+        <groupId>io.github.astrapi69</groupId>
+        <artifactId>file-worker</artifactId>
+        <version>${file-worker.version}</version>
+    </dependency>
+    ...
+</dependencies>
+```
+
+---
+
+## Searching for Files with `FileSearchExtensions`
+
+The `FileSearchExtensions` class provides static utility methods for finding files.
+
+### Example: Searching for Files by Prefix and Extension
+
+```java
+File directory = new File("logs");
+List<File> logFiles = FileSearchExtensions.findFilesWithPrefixAndExtension(directory, "logfile", "txt");
+
+for (File file : logFiles) {
+    System.out.println("Found log file: " + file.getName());
+}
+```
+
+### Example: Recursive File Search
+
+```java
+List<File> allTxtFiles = FileSearchExtensions.findFilesWithPrefixAndExtensionRecursive(directory, "logfile", "txt");
+
+System.out.println("Total log files found: " + allTxtFiles.size());
+```
+
+### Unit Test Coverage
+
+The `FileSearchExtensionsTest` class ensures functionality:
+
+```java
+@Test
+public void testFindFilesWithPrefixAndExtensionRecursive() {
+    File directory = new File("testDir");
+    List<File> files = FileSearchExtensions.findFilesWithPrefixAndExtensionRecursive(directory, "logfile", "txt");
+    assertEquals(3, files.size());
+}
+```
 
 ---
 
-## Interfaces and Classes
+## Finding Paths with `PathFinder`
 
-### `Searchable` (Interface)
-Defines methods for searching files and directories.
+The `PathFinder` class helps retrieve project-related paths dynamically.
 
-#### Methods:
-- `getRootDirectory(File file)` - Retrieves the root directory of a file.
-- `containsFile(File parent, File search)` - Checks if a file exists in a parent directory.
-- `containsFile(File parent, String pathname)` - Checks if a file exists by name.
-- `findFiles(File directory, Predicate<File> predicate)` - Searches for files based on a condition.
-- `findFilesRecursive(File directory, Predicate<File> predicate)` - Recursively searches for files based on a condition.
-- `countAllFilesInDirectory(File dir, long length, boolean includeDirectories)` - Counts files in a directory.
-- `findAllFiles(File dir, String fileSearchPattern)` - Finds all files matching a regex pattern.
-- `findFiles(String start, String[] extensions)` - Finds files with specific extensions.
-- `getAllFilesFromDir(File dir)` - Retrieves all files from a directory.
-- `getAllFilesFromDirRecursive(File dir)` - Retrieves all files from a directory recursively.
+### Example: Getting the Project Directory
 
----
+```java
+File projectRoot = PathFinder.getProjectDirectory();
+System.out.println("Project directory: " + projectRoot.getAbsolutePath());
+```
 
-### `FileSearchExtensions`
-Provides static utility methods for file searching.
+### Example: Getting Common Project Folders
 
-#### Methods:
-- `getRootDirectory(File file)` - Retrieves the root directory of a file.
-- `containsFile(File parent, File search)` - Checks if a file exists in a directory.
-- `containsFileRecursive(File parent, File search)` - Recursively checks if a file exists.
-- `findFiles(File directory, Predicate<File> predicate)` - Finds files using a filter.
-- `findFilesRecursive(File directory, Predicate<File> predicate)` - Recursively finds files using a filter.
-- `countAllFilesInDirectory(File dir, long length, boolean includeDirectories)` - Counts all files in a directory.
-- `findAllFiles(File dir, String fileSearchPattern)` - Finds files matching a regex pattern.
-- `findFilesWithPrefixAndExtension(File dir, String prefix, String extension)` - Finds files by prefix and extension.
-- `findFilesWithPrefixAndExtensionRecursive(File dir, String prefix, String extension)` - Recursively finds files by prefix and extension.
+```java
+File srcMainJava = PathFinder.getSrcMainJavaDir();
+System.out.println("Main Java Source Directory: " + srcMainJava.getAbsolutePath());
+```
+
+### Unit Test Coverage
+
+```java
+@Test
+public void testGetProjectDirectory() {
+    File projectDir = PathFinder.getProjectDirectory();
+    assertTrue(projectDir.exists());
+}
+```
 
 ---
 
-### `PathFinder`
-Utility class for retrieving file paths in Maven projects.
+## Counting Files in a Directory
 
-#### Constants:
-- `SOURCE_FOLDER_SRC_MAIN_JAVA` - `src/main/java`
-- `SOURCE_FOLDER_SRC_MAIN_RESOURCES` - `src/main/resources`
-- `SOURCE_FOLDER_SRC_TEST_JAVA` - `src/test/java`
-- `SOURCE_FOLDER_SRC_TEST_RESOURCES` - `src/test/resources`
+The library provides methods to count files efficiently.
 
-#### Methods:
-- `getCurrentDirectory()` - Gets the current working directory.
-- `getProjectDirectory()` - Retrieves the root directory of a Maven project.
-- `getRelativePath(File parent, String... folders)` - Builds a relative path.
-- `getSrcMainJavaDir()` - Gets the `src/main/java` directory.
-- `getSrcMainResourcesDir()` - Gets the `src/main/resources` directory.
-- `getSrcTestJavaDir()` - Gets the `src/test/java` directory.
-- `getSrcTestResourcesDir()` - Gets the `src/test/resources` directory.
+### Example: Counting All Files
+
+```java
+long fileCount = FileSearchExtensions.countAllFilesInDirectory(new File("data"), 0, true);
+
+System.out.println("Total files in directory: " + fileCount);
+```
+
+### Unit Test Coverage
+
+```java
+@Test
+public void testCountAllFilesInDirectory() {
+    File directory = new File("testDir");
+    long count = FileSearchExtensions.countAllFilesInDirectory(directory, 0, true);
+    assertTrue(count > 0);
+}
+```
+
+---
+
+## Managing Search Attributes with `SearchFileAttributesBean`
+
+The `SearchFileAttributesBean` class encapsulates file search attribute flags.
+
+### Example: Ignoring Specific File Attributes
+
+```java
+SearchFileAttributesBean attributes = SearchFileAttributesBean.builder()
+    .ignoreContentEquality(true)
+    .ignoreLastModified(true)
+    .build();
+
+System.out.println("Ignore content comparison: " + attributes.isIgnoreContentEquality());
+```
+
+### Unit Test Coverage
+
+```java
+@Test
+public void testSearchFileAttributesBean() {
+    SearchFileAttributesBean attributes = new SearchFileAttributesBean(true, false, true, false, true);
+    assertTrue(attributes.isIgnoreContentEquality());
+}
+```
 
 ---
 
-### `SearchFileAttributesBean`
-Encapsulates file attribute flags for file comparison.
+## Checking If a File Exists
 
-#### Attributes:
-- `ignoreContentEquality` - Ignore content equality.
-- `ignoreExtensionEquality` - Ignore file extension equality.
-- `ignoreLastModified` - Ignore last modified timestamps.
-- `ignoreLengthEquality` - Ignore file length equality.
-- `ignoreNameEquality` - Ignore filename equality.
+The library allows checking whether a file exists in a directory.
 
-#### Methods:
-- `builder()` - Returns a builder for creating `SearchFileAttributesBean` objects.
+### Example: Checking for a File
+
+```java
+boolean fileExists = FileSearchExtensions.containsFile(new File("data"), "config.json");
+
+System.out.println("Config file exists: " + fileExists);
+```
+
+### Unit Test Coverage
+
+```java
+@Test
+public void testContainsFile() {
+    File directory = new File("config");
+    boolean exists = FileSearchExtensions.containsFile(directory, "settings.xml");
+    assertTrue(exists);
+}
+```
 
 ---
+
+## Conclusion
+
+The **file-worker** library simplifies file searching and directory traversal, making it a valuable tool for locating, counting, and managing files efficiently.
+
+Start using it today to streamline your file search operations!
+
