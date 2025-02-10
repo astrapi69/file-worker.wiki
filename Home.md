@@ -5,9 +5,9 @@ Welcome to the **File-Worker** library documentation! This library provides a co
 ## Table of Contents
 
 1. [Create New Files And Directories](./Create-New-Files-And-Directories)
-2. [Delete Files Or Directories](./delete-files-or-directories.md)
-3. [File Comparison Documentation](./file-comparison-user-guide.md)
-4. [File Modification And Merging](./file-modification-merging-user-guide.md)
+2. [Delete Files Or Directories](./Delete-Files-Or-Directories)
+3. [File Comparison Documentation](./File-Comparison-Documentation)
+4. [File Modification And Merging](./File-Modification-And-Merging)
 5. [File Reading Documentation](./file-reading-user-guide.md)
 6. [File Renaming Documentation](./file-renaming-user-guide.md)
 7. [File Search Documentation](./file-searching-user-guide.md)
