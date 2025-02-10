@@ -12,78 +12,9 @@ Imagine you're developing an application that processes user-generated files. On
 
 ## Getting Started
 
-To include this library in your Java project, add the following dependency:
+For installation and dependencies, refer to the [Getting Started](./Getting-Started) guide.
 
-## Gradle Dependency
-
-Replace the variable `${latestVersion}` with the current latest version:  
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.astrapi69/file-worker/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.astrapi69/file-worker)
-
-You can first define the version in the `ext` section and then add the following Gradle dependency to your project's `build.gradle` file if you want to import the core functionality of file-worker:
-
-Define version in the `gradle.properties` file:
-
-```
-fileWorkerVersion=${latestVersion}
-```
-
-or in the `build.gradle` ext area:
-
-```
-    fileWorkerVersion = "${latestVersion}"
-```
-
-Then, add the dependency to the dependencies area:
-
-```
-    implementation("io.github.astrapi69:file-worker:$fileWorkerVersion")
-```
-
-### Using the `libs.versions.toml` File
-
-If you use the new `libs.versions.toml` file for automatic catalog version updates:
-
-```
-[versions]
-file-worker-version=${latestVersion}
-
-[libraries]
-file-worker = { module = "io.github.astrapi69:file-worker", version.ref = "file-worker-version" }
-```
-
-Then, add the dependency to the dependencies area:
-
-```
-    implementation libs.file.worker
-```
-
-## Maven Dependency
-
-Maven dependency is now available on Sonatype. Check out the  
-[Sonatype repository](https://oss.sonatype.org/index.html#nexus-search;gav~io.github.astrapi69~file-worker~~~)  
-for the latest snapshots and releases.
-
-Add the following Maven dependency to your project's `pom.xml` file if you want to import the core functionality of file-worker:
-
-```xml
-<properties>
-    ...
-    <!-- FILE-WORKER version -->
-    <file-worker.version>${latestVersion}</file-worker.version>
-    ...
-</properties>
-
-<dependencies>
-    ...
-    <!-- FILE-WORKER DEPENDENCY -->
-    <dependency>
-        <groupId>io.github.astrapi69</groupId>
-        <artifactId>file-worker</artifactId>
-        <version>${file-worker.version}</version>
-    </dependency>
-    ...
-</dependencies>
-```
+---
 
 Now, let's explore how you can use this library effectively.
 
