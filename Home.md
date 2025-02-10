@@ -10,11 +10,11 @@ Welcome to the **File-Worker** library documentation! This library provides a co
 4. [File Modification And Merging](./File-Modification-And-Merging)
 5. [File Reading Documentation](./File-Reading-Documentation)
 6. [File Renaming Documentation](./File-Renaming-Documentation)
-7. [File Search Documentation](./file-searching-user-guide.md)
-8. [File Sorting Documentation](./file-sorting-user-guide.md)
-9. [File Writing Documentation](./file-writing-user-guide.md)
-10. [Java File Copy Utilities](./java-file-copy-utilities.md)
-11. [System Utilities Documentation](./system-utilities-user-guide.md)
+7. [File Search Documentation](./File-Search-Documentation)
+8. [File Sorting Documentation](./File-Sorting-Documentation)
+9. [File Writing Documentation](./File-Writing-Documentation.md)
+10. [Java File Copy Utilities](./Java-File-Copy-Utilities)
+11. [System Utilities Documentation](./System-Utilities-Documentation)
 
 ## About File-Worker
 
@@ -24,7 +24,7 @@ The **File-Worker** library simplifies file and directory management in Java by 
 
 To get started, visit any of the documentation pages listed above, or check out the respective sections for specific use cases.
 
-For installation and dependencies, refer to the [Getting Started](./getting-started.md) guide.
+For installation and dependencies, refer to the [Getting Started](./Getting-Started) guide.
 
 ## Contributing
 
