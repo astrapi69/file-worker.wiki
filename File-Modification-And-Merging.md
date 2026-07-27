@@ -129,73 +129,82 @@ public void testApply() throws IOException {
 
 ## Merging Directories with `MergeDirectoryExtensions`
 
-The `MergeDirectoryExtensions` class helps combine directories while managing file conflicts.
+The `MergeDirectoryExtensions` class helps combine multiple directories into a single target directory. It offers both a simple timestamp-based merge and advanced, strategy-driven merging.
 
-### Example: Merging Directories
+### Example 1: Simple Merge (Newest File Wins)
 
-```java
-File targetDir = new File("mergedDir");
-File dir1 = new File("sourceDir1");
-File dir2 = new File("sourceDir2");
-
-MergeDirectoryExtensions.merge(targetDir, dir1, dir2);
-
-System.out.println("Directories merged successfully!");
-```
-
-### Handling File Conflicts
-
-If the same file exists in both directories, the library intelligently resolves conflicts based on timestamps and content differences, preventing accidental data loss.
-
-### Unit Test Coverage
-
-The `MergeDirectoryExtensionsTest` class ensures directory merging works as expected:
-
-```java
-@Test
-public void testMerge_TwoDirectories_NoConflicts() throws IOException {
-    File targetDir = Files.createTempDirectory("target").toFile();
-    File dir1 = Files.createTempDirectory("dir1").toFile();
-    File dir2 = Files.createTempDirectory("dir2").toFile();
-
-    File file1Dir1 = new File(dir1, "file1.txt");
-    File file1Dir2 = new File(dir2, "file2.txt");
-    StoreFileExtensions.toFile(file1Dir1, "content1");
-    StoreFileExtensions.toFile(file1Dir2, "content2");
-
-    MergeDirectoryExtensions.merge(targetDir, dir1, dir2);
-
-    assertTrue(new File(targetDir, "file1.txt").exists());
-    assertTrue(new File(targetDir, "file2.txt").exists());
-    
-    // Cleanup
-    DeleteFileExtensions.delete(targetDir);
-    DeleteFileExtensions.delete(dir1);
-    DeleteFileExtensions.delete(dir2);
-}
-```
-
----
-
----
-
-## Merging Directories with `MergeDirectoryExtensions`
-
-The `MergeDirectoryExtensions` class helps combine multiple directories into a single target directory while intelligently managing file conflicts.
-
-### Example: Merging Directories (Fluent API)
-
-You can merge multiple source directories into a target directory. The new `mergeAndGet` method returns the target directory, allowing for fluent method chaining.
+By default, the library resolves conflicts by keeping the most recently modified file.
 
 ```java
 File targetDir = new File("target/mergedDir");
 File dir1 = new File("source/backup_2023");
 File dir2 = new File("source/backup_2024");
 
-// mergeAndGet returns the targetDir, enabling further operations
+// Uses the default "newest file wins" logic
 File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, dir1, dir2);
+```
 
-System.out.println("Directories merged successfully into: " + resultDir.getAbsolutePath());
+### Example 2: Strategy-Driven Merge (Fluent API)
+
+For more control, you can specify a `MergeStrategy`. This is particularly useful for synchronizing folders or cleaning up source directories after a successful merge.
+
+```java
+import io.github.astrapi69.file.merge.strategy.MergeStrategy;
+
+File targetDir = new File("target/master");
+File sourceDir = new File("source/updates");
+
+// TARGET_AS_MASTER: Copies new/changed files to target, then DELETES them from the source
+File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, MergeStrategy.TARGET_AS_MASTER, sourceDir);
+
+System.out.println("Synced and cleaned source directory. Target is at: " + resultDir.getAbsolutePath());
+```
+
+### Understanding the Strategies
+
+- **`TARGET_AS_MASTER`**: 
+  - If a file is only in the source: Copy to target, then **delete** from source.
+  - If a file is only in the target: Do nothing.
+  - If a file exists in both with different content: Overwrite target with source, then **delete** from source.
+  - If content is equal: Leave target unchanged, **delete** from source.
+  *(Ideal for "Sync and Cleanup" operations)*
+
+- **`SOURCE_TO_TARGET`**: 
+  - If a file is only in the source: Copy to target.
+  - If a file is only in the target: Do nothing.
+  - If a file exists in both with different content: Overwrite target with source.
+  - If content is equal: Leave target unchanged.
+  *(Ideal for "Backup or Update" operations without modifying the source)*
+
+### Unit Test Coverage
+
+The `MergeDirectoryExtensionsTest` class ensures both default and strategy-based merging work correctly:
+
+```java
+@Test
+public void testMergeAndGet_WithTargetAsMasterStrategy() throws IOException, InterruptedException {
+    // Arrange
+    File targetDir = Files.createTempDirectory("target").toFile();
+    File sourceDir = Files.createTempDirectory("source").toFile();
+
+    File sourceFile = new File(sourceDir, "config.txt");
+    StoreFileExtensions.toFile(sourceFile, "new config data");
+    
+    File targetFile = new File(targetDir, "config.txt");
+    StoreFileExtensions.toFile(targetFile, "old config data");
+
+    // Act
+    File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, MergeStrategy.TARGET_AS_MASTER, sourceDir);
+
+    // Assert
+    assertEquals(targetDir, resultDir);
+    assertEquals("new config data", ReadFileExtensions.fromFile(targetFile)); // Target was updated
+    assertFalse(sourceFile.exists()); // Source file was deleted as per strategy
+    
+    // Cleanup
+    DeleteFileExtensions.delete(targetDir);
+    DeleteFileExtensions.delete(sourceDir);
+}
 ```
 
 ---
