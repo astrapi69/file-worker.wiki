@@ -285,6 +285,37 @@ public void testMergeAndGet_UniqueLines() throws IOException {
     DeleteFileExtensions.deleteFile(result);
 }
 ```
+### Advanced Merge Strategies
+
+For complex data processing, the library provides specialized strategies:
+
+#### 1. CSV Header Merge
+Merges multiple CSV files while ensuring the header row is only written once (from the first file).
+
+```java
+MergeFileExtensions.mergeAndGet(file1, file2, resultFile, MergeFileStrategy.CSV_HEADER_MERGE);
+```
+
+#### 2. Markdown Sections
+Combines Markdown documents and automatically inserts a horizontal rule (`---`) with proper spacing between them, creating a clean, unified document.
+
+```java
+MergeFileExtensions.mergeAndGet(doc1, doc2, resultFile, MergeFileStrategy.MARKDOWN_SECTIONS);
+```
+
+#### 3. Merge By Key (Relational Join)
+Merges files based on a unique key in each line. If a key appears in multiple files, the **last encountered line overwrites** previous ones (ideal for data updates). 
+
+**Default Behavior:** Assumes a comma (`,`) delimiter and uses the first column (index 0) as the key.
+```java
+MergeFileExtensions.mergeAndGet(files, resultFile, MergeFileStrategy.BY_KEY);
+```
+
+**Advanced Customization:** For full control over the key column and delimiter, use the dedicated method:
+```java
+// Merges based on the 2nd column (index 1), using a semicolon (;) as delimiter
+MergeFileExtensions.mergeByKey(files, resultFile, 1, ";");
+```
 
 ---
 
