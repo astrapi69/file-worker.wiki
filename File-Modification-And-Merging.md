@@ -177,20 +177,25 @@ public void testMerge_TwoDirectories_NoConflicts() throws IOException {
 
 ---
 
-## Managing Merge Strategies with `MergeStrategy`
+---
 
-When merging directories, you can choose between different strategies to define how conflicts or duplicates are handled:
+## Merging Directories with `MergeDirectoryExtensions`
 
-- **`TARGET_AS_MASTER`**: Moves files from source to target and removes duplicates, prioritizing the target's state.
-- **`SOURCE_TO_TARGET`**: Copies files from source to target without removing existing duplicates in the target.
+The `MergeDirectoryExtensions` class helps combine multiple directories into a single target directory while intelligently managing file conflicts.
 
-### Example: Using Merge Strategy
+### Example: Merging Directories (Fluent API)
+
+You can merge multiple source directories into a target directory. The new `mergeAndGet` method returns the target directory, allowing for fluent method chaining.
 
 ```java
-MergeStrategy strategy = MergeStrategy.TARGET_AS_MASTER;
-MergeDirectoryExtensions.merge(targetDir, dir1, dir2, strategy);
+File targetDir = new File("target/mergedDir");
+File dir1 = new File("source/backup_2023");
+File dir2 = new File("source/backup_2024");
 
-System.out.println("Merged with strategy: " + strategy);
+// mergeAndGet returns the targetDir, enabling further operations
+File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, dir1, dir2);
+
+System.out.println("Directories merged successfully into: " + resultDir.getAbsolutePath());
 ```
 
 ---
