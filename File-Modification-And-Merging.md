@@ -28,6 +28,10 @@ The `ModifyFileExtensions` class provides methods for updating file content effi
 The library now supports a Fluent API, allowing you to chain operations by returning the modified `Path` or `File`.
 
 ```java
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import io.github.astrapi69.file.modify.ModifyFileExtensions;
+
 Path filePath = Path.of("sample.txt");
 
 // modifyFileAndGet returns the Path, enabling further operations
@@ -41,6 +45,9 @@ System.out.println("File content converted to uppercase at: " + modifiedPath);
 A common task is merging all files of a specific type within a directory (e.g., combining all `.md` or `.log` files).
 
 ```java
+import java.io.File;
+import io.github.astrapi69.file.modify.ModifyFileExtensions;
+
 File sourceDirectory = new File("src/main/resources/docs");
 File resultFile = new File("target/combined-docs.md");
 
@@ -57,6 +64,10 @@ System.out.println("All markdown files merged successfully into: " + resultFile.
 If you already have a specific list of files, you can concatenate them directly:
 
 ```java
+import java.io.File;
+import java.util.List;
+import io.github.astrapi69.file.modify.ModifyFileExtensions;
+
 List<File> filesToConcatenate = List.of(new File("file1.txt"), new File("file2.txt"));
 File resultFile = new File("merged.txt");
 
@@ -100,29 +111,18 @@ The `DeleteLinesByIndexInFile` class allows you to remove specific lines from a 
 ### Example: Deleting Lines by Index
 
 ```java
+import java.nio.file.Path;
+import java.util.List;
+import io.github.astrapi69.file.modify.ModifyFileExtensions;
+import io.github.astrapi69.file.modify.api.FileChangeable;
+import io.github.astrapi69.file.modify.DeleteLinesByIndexInFile;
+
 List<Integer> linesToDelete = List.of(1, 3); // 0-based or 1-based depending on implementation specifics
 FileChangeable deleter = new DeleteLinesByIndexInFile(linesToDelete);
 
 ModifyFileExtensions.modifyFile(Path.of("data.csv"), deleter);
 
 System.out.println("Selected lines deleted from the file.");
-```
-
-### Unit Test Coverage
-
-The `DeleteLinesByIndexInFileTest` class ensures correct behavior:
-
-```java
-@Test
-public void testApply() throws IOException {
-    Path filePath = Path.of("test-data.csv");
-    List<Integer> linesToDelete = Arrays.asList(1, 4);
-
-    ModifyFileExtensions.modifyFile(filePath, new DeleteLinesByIndexInFile(linesToDelete));
-
-    List<String> lines = ReadFileExtensions.readLinesInList(filePath);
-    assertFalse(lines.contains("Line 2")); // Assuming 1-based index deletion removed it
-}
 ```
 
 ---
@@ -136,6 +136,9 @@ The `MergeDirectoryExtensions` class helps combine multiple directories into a s
 By default, the library resolves conflicts by keeping the most recently modified file.
 
 ```java
+import java.io.File;
+import io.github.astrapi69.file.merge.MergeDirectoryExtensions;
+
 File targetDir = new File("target/mergedDir");
 File dir1 = new File("source/backup_2023");
 File dir2 = new File("source/backup_2024");
@@ -149,6 +152,8 @@ File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, dir1, dir2);
 For more control, you can specify a `MergeStrategy`. This is particularly useful for synchronizing folders or cleaning up source directories after a successful merge.
 
 ```java
+import java.io.File;
+import io.github.astrapi69.file.merge.MergeDirectoryExtensions;
 import io.github.astrapi69.file.merge.strategy.MergeStrategy;
 
 File targetDir = new File("target/master");
@@ -176,36 +181,6 @@ System.out.println("Synced and cleaned source directory. Target is at: " + resul
   - If content is equal: Leave target unchanged.
   *(Ideal for "Backup or Update" operations without modifying the source)*
 
-### Unit Test Coverage
-
-The `MergeDirectoryExtensionsTest` class ensures both default and strategy-based merging work correctly:
-
-```java
-@Test
-public void testMergeAndGet_WithTargetAsMasterStrategy() throws IOException, InterruptedException {
-    // Arrange
-    File targetDir = Files.createTempDirectory("target").toFile();
-    File sourceDir = Files.createTempDirectory("source").toFile();
-
-    File sourceFile = new File(sourceDir, "config.txt");
-    StoreFileExtensions.toFile(sourceFile, "new config data");
-    
-    File targetFile = new File(targetDir, "config.txt");
-    StoreFileExtensions.toFile(targetFile, "old config data");
-
-    // Act
-    File resultDir = MergeDirectoryExtensions.mergeAndGet(targetDir, MergeStrategy.TARGET_AS_MASTER, sourceDir);
-
-    // Assert
-    assertEquals(targetDir, resultDir);
-    assertEquals("new config data", ReadFileExtensions.fromFile(targetFile)); // Target was updated
-    assertFalse(sourceFile.exists()); // Source file was deleted as per strategy
-    
-    // Cleanup
-    DeleteFileExtensions.delete(targetDir);
-    DeleteFileExtensions.delete(sourceDir);
-}
-```
 ---
 
 ## Merging File Content with `MergeFileExtensions`
@@ -224,6 +199,10 @@ The `MergeFileStrategy` enum defines how files are combined:
 ### Example: Merging Two Files with Deduplication
 
 ```java
+import java.io.File;
+import io.github.astrapi69.file.merge.MergeFileExtensions;
+import io.github.astrapi69.file.merge.strategy.MergeFileStrategy;
+
 File file1 = new File("users_2023.txt");
 File file2 = new File("users_2024.txt");
 File result = new File("all_users_unique.txt");
@@ -234,57 +213,6 @@ MergeFileExtensions.mergeAndGet(file1, file2, result, MergeFileStrategy.UNIQUE_L
 System.out.println("Unique users merged into: " + result.getName());
 ```
 
-### Example: Merging Multiple Files (Fluent API)
-
-```java
-List<File> logFiles = List.of(
-    new File("logs/jan.log"),
-    new File("logs/feb.log"),
-    new File("logs/mar.log")
-);
-File merged = new File("logs/combined_sorted.log");
-
-// Merges, deduplicates, and sorts all log entries
-Path resultPath = MergeFileExtensions.mergeAndGet(
-    logFiles.stream().map(File::toPath).collect(Collectors.toList()),
-    merged.toPath(),
-    MergeFileStrategy.SORTED_UNIQUE
-);
-
-System.out.println("Merged log available at: " + resultPath);
-```
-
-### Unit Test Coverage
-
-```java
-@Test
-public void testMergeAndGet_UniqueLines() throws IOException {
-    // Arrange
-    File file1 = Files.createTempFile("f1", ".txt").toFile();
-    File file2 = Files.createTempFile("f2", ".txt").toFile();
-    File result = Files.createTempFile("result", ".txt").toFile();
-
-    StoreFileExtensions.toFile(file1, "apple\nbanana\napple");
-    StoreFileExtensions.toFile(file2, "banana\ncherry");
-
-    // Act
-    File returned = MergeFileExtensions.mergeAndGet(file1, file2, result, MergeFileStrategy.UNIQUE_LINES);
-
-    // Assert
-    assertEquals(result, returned);
-    String content = ReadFileExtensions.fromFile(result);
-    // Duplicates removed, order preserved: apple, banana, cherry
-    assertTrue(content.contains("apple"));
-    assertTrue(content.contains("banana"));
-    assertTrue(content.contains("cherry"));
-    assertEquals(1, content.split("apple").length - 1); // "apple" appears only once
-
-    // Cleanup
-    DeleteFileExtensions.deleteFile(file1);
-    DeleteFileExtensions.deleteFile(file2);
-    DeleteFileExtensions.deleteFile(result);
-}
-```
 ### Advanced Merge Strategies
 
 For complex data processing, the library provides specialized strategies:
