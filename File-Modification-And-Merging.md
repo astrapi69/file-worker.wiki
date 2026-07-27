@@ -206,6 +206,85 @@ public void testMergeAndGet_WithTargetAsMasterStrategy() throws IOException, Int
     DeleteFileExtensions.delete(sourceDir);
 }
 ```
+---
+
+## Merging File Content with `MergeFileExtensions`
+
+While `ModifyFileExtensions` handles simple concatenation (appending files), the `MergeFileExtensions` class provides **intelligent merge operations** that go beyond simple concatenation. It supports deduplication, sorting, and various merge strategies.
+
+### Merge Strategies
+
+The `MergeFileStrategy` enum defines how files are combined:
+
+- **`APPEND`**: Simple concatenation, no processing.
+- **`UNIQUE_LINES`**: Removes duplicate lines, preserves order of first occurrence.
+- **`SORTED`**: Sorts all lines alphabetically.
+- **`SORTED_UNIQUE`**: Removes duplicates AND sorts alphabetically.
+
+### Example: Merging Two Files with Deduplication
+
+```java
+File file1 = new File("users_2023.txt");
+File file2 = new File("users_2024.txt");
+File result = new File("all_users_unique.txt");
+
+// Merges and removes duplicate lines
+MergeFileExtensions.mergeAndGet(file1, file2, result, MergeFileStrategy.UNIQUE_LINES);
+
+System.out.println("Unique users merged into: " + result.getName());
+```
+
+### Example: Merging Multiple Files (Fluent API)
+
+```java
+List<File> logFiles = List.of(
+    new File("logs/jan.log"),
+    new File("logs/feb.log"),
+    new File("logs/mar.log")
+);
+File merged = new File("logs/combined_sorted.log");
+
+// Merges, deduplicates, and sorts all log entries
+Path resultPath = MergeFileExtensions.mergeAndGet(
+    logFiles.stream().map(File::toPath).collect(Collectors.toList()),
+    merged.toPath(),
+    MergeFileStrategy.SORTED_UNIQUE
+);
+
+System.out.println("Merged log available at: " + resultPath);
+```
+
+### Unit Test Coverage
+
+```java
+@Test
+public void testMergeAndGet_UniqueLines() throws IOException {
+    // Arrange
+    File file1 = Files.createTempFile("f1", ".txt").toFile();
+    File file2 = Files.createTempFile("f2", ".txt").toFile();
+    File result = Files.createTempFile("result", ".txt").toFile();
+
+    StoreFileExtensions.toFile(file1, "apple\nbanana\napple");
+    StoreFileExtensions.toFile(file2, "banana\ncherry");
+
+    // Act
+    File returned = MergeFileExtensions.mergeAndGet(file1, file2, result, MergeFileStrategy.UNIQUE_LINES);
+
+    // Assert
+    assertEquals(result, returned);
+    String content = ReadFileExtensions.fromFile(result);
+    // Duplicates removed, order preserved: apple, banana, cherry
+    assertTrue(content.contains("apple"));
+    assertTrue(content.contains("banana"));
+    assertTrue(content.contains("cherry"));
+    assertEquals(1, content.split("apple").length - 1); // "apple" appears only once
+
+    // Cleanup
+    DeleteFileExtensions.deleteFile(file1);
+    DeleteFileExtensions.deleteFile(file2);
+    DeleteFileExtensions.deleteFile(result);
+}
+```
 
 ---
 
