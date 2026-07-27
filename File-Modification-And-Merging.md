@@ -185,17 +185,19 @@ System.out.println("Synced and cleaned source directory. Target is at: " + resul
 
 ## Merging File Content with `MergeFileExtensions`
 
-While `ModifyFileExtensions` handles simple concatenation (appending files), the `MergeFileExtensions` class provides **intelligent merge operations** that go beyond simple concatenation. It supports deduplication, sorting, and various merge strategies.
+While `ModifyFileExtensions` handles simple concatenation (appending files), the `MergeFileExtensions` class provides **intelligent merge operations** that go beyond simple concatenation. It supports deduplication, sorting, and various specialized merge strategies.
 
-### Merge Strategies
+### Merge Strategies Overview
 
-The `MergeFileStrategy` enum defines how files are combined:
+The `MergeFileStrategy` enum defines exactly how files are combined. It offers both basic and advanced strategies:
 
-- **`APPEND`**: Simple concatenation, no processing.
-- **`UNIQUE_LINES`**: Removes duplicate lines, preserves order of first occurrence.
-- **`SORTED`**: Sorts all lines alphabetically.
-- **`SORTED_UNIQUE`**: Removes duplicates AND sorts alphabetically.
-
+- **`APPEND`**: Simple concatenation, no processing or deduplication.
+- **`UNIQUE_LINES`**: Removes duplicate lines while preserving the order of their first occurrence.
+- **`SORTED`**: Sorts all lines alphabetically (keeps duplicates).
+- **`SORTED_UNIQUE`**: Removes duplicates AND sorts the result alphabetically.
+- **`CSV_HEADER_MERGE`**: Merges multiple CSV files while ensuring the header row (first line) is only written once, from the very first file.
+- **`MARKDOWN_SECTIONS`**: Combines Markdown documents and automatically inserts a horizontal rule (`---`) with proper spacing between them for a clean, unified document.
+- **`BY_KEY`**: Merges files based on a unique key in each line. If a key appears multiple times, the **last encountered line overwrites** previous ones (ideal for data updates). Defaults to comma delimiter and first column.
 ### Example: Merging Two Files with Deduplication
 
 ```java
@@ -213,38 +215,38 @@ MergeFileExtensions.mergeAndGet(file1, file2, result, MergeFileStrategy.UNIQUE_L
 System.out.println("Unique users merged into: " + result.getName());
 ```
 
-### Advanced Merge Strategies
-
-For complex data processing, the library provides specialized strategies:
+### Advanced Usage Examples
 
 #### 1. CSV Header Merge
-Merges multiple CSV files while ensuring the header row is only written once (from the first file).
-
+Prevents duplicate headers when combining multiple CSV exports.
 ```java
 MergeFileExtensions.mergeAndGet(file1, file2, resultFile, MergeFileStrategy.CSV_HEADER_MERGE);
 ```
 
 #### 2. Markdown Sections
-Combines Markdown documents and automatically inserts a horizontal rule (`---`) with proper spacing between them, creating a clean, unified document.
-
+Creates a single, well-formatted documentation file from multiple chapters.
 ```java
 MergeFileExtensions.mergeAndGet(doc1, doc2, resultFile, MergeFileStrategy.MARKDOWN_SECTIONS);
 ```
 
 #### 3. Merge By Key (Relational Join)
-Merges files based on a unique key in each line. If a key appears in multiple files, the **last encountered line overwrites** previous ones (ideal for data updates). 
+Ideal for updating datasets where a specific column acts as a primary key.
 
 **Default Behavior:** Assumes a comma (`,`) delimiter and uses the first column (index 0) as the key.
 ```java
 MergeFileExtensions.mergeAndGet(files, resultFile, MergeFileStrategy.BY_KEY);
 ```
 
-**Advanced Customization:** For full control over the key column and delimiter, use the dedicated method:
+**Advanced Customization:** For full control over the key column and delimiter, use the dedicated `mergeByKey` method:
 ```java
+import java.util.List;
+import java.io.File;
+import io.github.astrapi69.file.merge.MergeFileExtensions;
+
 // Merges based on the 2nd column (index 1), using a semicolon (;) as delimiter
+// Last encountered value for a key will overwrite previous ones
 MergeFileExtensions.mergeByKey(files, resultFile, 1, ";");
 ```
-
 ---
 
 ## Conclusion
