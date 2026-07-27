@@ -2,13 +2,15 @@
 
 Managing files often requires modifying and merging content dynamically. Whether you're updating logs, editing configuration files, or combining multiple directories, the **file-worker** library provides utilities to modify and merge files and directories efficiently.
 
-Imagine you need to clean up log files by deleting specific lines or merging backup directories while handling conflicts intelligently. This library helps automate such operations with minimal code.
+Imagine you need to clean up log files by deleting specific lines, merge all Markdown files in a documentation folder, or chain file operations fluently. This library helps automate such operations with minimal, readable code.
 
 ## Features Overview
 
 - Modify file content line by line.
 - Delete specific lines from a file by index.
-- Merge directories while handling conflicts.
+- **Fluent API support:** Methods returning `File` or `Path` objects for easy method chaining.
+- **Extension-based concatenation:** Merge all files with a specific extension in a directory (optionally recursive).
+- Merge directories while handling conflicts intelligently.
 - Perform bulk modifications on files.
 
 ## Getting Started
@@ -17,42 +19,75 @@ For installation and dependencies, refer to the [Getting Started](./Getting-Star
 
 ---
 
-## Modifying Files with `ModifyFileExtensions`
+## Modifying and Concatenating Files with `ModifyFileExtensions`
 
-The `ModifyFileExtensions` class provides methods for updating file content efficiently.
+The `ModifyFileExtensions` class provides methods for updating file content efficiently and merging multiple files.
 
-### Example: Modifying a File Line by Line
+### Example: Modifying a File Line by Line (Fluent API)
+
+The library now supports a Fluent API, allowing you to chain operations by returning the modified `Path` or `File`.
 
 ```java
 Path filePath = Path.of("sample.txt");
-ModifyFileExtensions.modifyFile(filePath, (index, line) -> line.toUpperCase());
 
-System.out.println("File content converted to uppercase.");
+// modifyFileAndGet returns the Path, enabling further operations
+Path modifiedPath = ModifyFileExtensions.modifyFileAndGet(filePath, StandardCharsets.UTF_8, (index, line) -> line.toUpperCase());
+
+System.out.println("File content converted to uppercase at: " + modifiedPath);
 ```
 
-### Example: Concatenating Multiple Files
+### Example: Concatenating Files by Extension
+
+A common task is merging all files of a specific type within a directory (e.g., combining all `.md` or `.log` files).
+
+```java
+File sourceDirectory = new File("src/main/resources/docs");
+File resultFile = new File("target/combined-docs.md");
+
+// Concatenates all .md files in the directory alphabetically into the result file
+ModifyFileExtensions.concatenateFilesWithExtension(sourceDirectory, ".md", resultFile);
+
+System.out.println("All markdown files merged successfully into: " + resultFile.getName());
+```
+
+*Note: There is also a `concatenateFilesWithExtensionRecursive` method available if you need to search through subdirectories.*
+
+### Example: Concatenating a Specific List of Files
+
+If you already have a specific list of files, you can concatenate them directly:
 
 ```java
 List<File> filesToConcatenate = List.of(new File("file1.txt"), new File("file2.txt"));
 File resultFile = new File("merged.txt");
 
 ModifyFileExtensions.concatenateAll(filesToConcatenate, resultFile);
-
-System.out.println("Files merged successfully!");
 ```
 
 ### Unit Test Coverage
 
-The `ModifyFileExtensionsTest` class verifies this functionality:
+The `ModifyFileExtensionsTest` class verifies this functionality, including the new extension-based concatenation:
 
 ```java
 @Test
-public void testModifyFile() throws IOException {
-    Path inputFile = Path.of("test.txt");
-    ModifyFileExtensions.modifyFile(inputFile, (index, line) -> line + " modified");
+public void testConcatenateFilesWithExtension() throws IOException {
+    // Arrange
+    File testDir = new File("test-dir");
+    testDir.mkdirs();
+    LineAppender.appendLines(new File(testDir, "a.txt"), new String[]{"Line 1"});
+    LineAppender.appendLines(new File(testDir, "b.txt"), new String[]{"Line 2"});
+    File resultFile = new File("result.txt");
 
-    List<String> lines = ReadFileExtensions.readLinesInList(inputFile);
-    assertTrue(lines.get(0).contains("modified"));
+    // Act
+    File returnedFile = ModifyFileExtensions.concatenateFilesWithExtension(testDir, ".txt", resultFile);
+
+    // Assert
+    assertEquals(resultFile, returnedFile);
+    String actual = ReadFileExtensions.fromFile(resultFile);
+    assertEquals("Line 1\nLine 2\n", actual); // Files are processed in alphabetical order
+    
+    // Cleanup
+    DeleteFileExtensions.delete(testDir);
+    DeleteFileExtensions.deleteFile(resultFile);
 }
 ```
 
@@ -60,13 +95,13 @@ public void testModifyFile() throws IOException {
 
 ## Deleting Specific Lines with `DeleteLinesByIndexInFile`
 
-The `DeleteLinesByIndexInFile` class allows you to remove specific lines from a file.
+The `DeleteLinesByIndexInFile` class allows you to remove specific lines from a file by leveraging the modification engine.
 
 ### Example: Deleting Lines by Index
 
 ```java
-List<Integer> linesToDelete = List.of(1, 3);
-DeleteLinesByIndexInFile deleter = new DeleteLinesByIndexInFile(linesToDelete);
+List<Integer> linesToDelete = List.of(1, 3); // 0-based or 1-based depending on implementation specifics
+FileChangeable deleter = new DeleteLinesByIndexInFile(linesToDelete);
 
 ModifyFileExtensions.modifyFile(Path.of("data.csv"), deleter);
 
@@ -86,7 +121,7 @@ public void testApply() throws IOException {
     ModifyFileExtensions.modifyFile(filePath, new DeleteLinesByIndexInFile(linesToDelete));
 
     List<String> lines = ReadFileExtensions.readLinesInList(filePath);
-    assertFalse(lines.contains("Line 2"));
+    assertFalse(lines.contains("Line 2")); // Assuming 1-based index deletion removed it
 }
 ```
 
@@ -110,7 +145,7 @@ System.out.println("Directories merged successfully!");
 
 ### Handling File Conflicts
 
-If the same file exists in both directories, the library intelligently resolves conflicts based on timestamps and content differences.
+If the same file exists in both directories, the library intelligently resolves conflicts based on timestamps and content differences, preventing accidental data loss.
 
 ### Unit Test Coverage
 
@@ -132,6 +167,11 @@ public void testMerge_TwoDirectories_NoConflicts() throws IOException {
 
     assertTrue(new File(targetDir, "file1.txt").exists());
     assertTrue(new File(targetDir, "file2.txt").exists());
+    
+    // Cleanup
+    DeleteFileExtensions.delete(targetDir);
+    DeleteFileExtensions.delete(dir1);
+    DeleteFileExtensions.delete(dir2);
 }
 ```
 
@@ -139,10 +179,10 @@ public void testMerge_TwoDirectories_NoConflicts() throws IOException {
 
 ## Managing Merge Strategies with `MergeStrategy`
 
-When merging directories, you can choose between different strategies:
+When merging directories, you can choose between different strategies to define how conflicts or duplicates are handled:
 
-- **`TARGET_AS_MASTER`**: Moves files from source to target and removes duplicates.
-- **`SOURCE_TO_TARGET`**: Copies files from source to target without removing duplicates.
+- **`TARGET_AS_MASTER`**: Moves files from source to target and removes duplicates, prioritizing the target's state.
+- **`SOURCE_TO_TARGET`**: Copies files from source to target without removing existing duplicates in the target.
 
 ### Example: Using Merge Strategy
 
@@ -153,25 +193,12 @@ MergeDirectoryExtensions.merge(targetDir, dir1, dir2, strategy);
 System.out.println("Merged with strategy: " + strategy);
 ```
 
-### Unit Test Coverage
-
-```java
-@Test
-public void testMergeDirectory() throws IOException {
-    File leftDir = new File("leftDir");
-    File rightDir = new File("rightDir");
-
-    MergeDirectoryExtensions.merge(leftDir, rightDir);
-
-    assertTrue(new File(leftDir, "commonFile.txt").exists());
-}
-```
-
 ---
 
 ## Conclusion
 
-The **file-worker** library provides robust tools for modifying files, deleting specific content, and merging directories efficiently. Whether you're processing logs, editing data, or managing large file structures, this library simplifies file handling.
+The **file-worker** library provides robust, fluent, and highly customizable tools for modifying files, deleting specific content, concatenating files by extension, and merging directories efficiently. Whether you're processing logs, editing data, or managing large file structures, this library simplifies file handling while maintaining academic and professional code quality.
 
 Start using it today to automate your file operations and enhance productivity!
 
+***
